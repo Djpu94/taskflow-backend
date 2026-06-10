@@ -1,8 +1,8 @@
-import { Request, Response } from "express";
-import logger from "../config/logger";
+import { Request, Response } from 'express';
+import logger from '../config/logger';
 
 interface HealthResponse {
-  status: "healthy" | "unhealthy";
+  status: 'healthy' | 'unhealthy';
   timestamp: string;
   uptime: number;
   environment: string;
@@ -24,18 +24,18 @@ class HealthController {
     const uptime = (Date.now() - this.startTime.getTime()) / 1000;
 
     const healthResponse: HealthResponse = {
-      status: "healthy",
+      status: 'healthy',
       timestamp: new Date().toISOString(),
       uptime: Math.floor(uptime),
-      environment: process.env.NODE_ENV || "development",
-      version: process.env.npm_package_version || "0.1.0",
+      environment: process.env.NODE_ENV || 'development',
+      version: process.env.npm_package_version || '0.1.0',
       services: {
         server: true,
         // database will be added in future versions
       },
     };
 
-    logger.info("Health check performed", {
+    logger.info('Health check performed', {
       uptime: healthResponse.uptime,
       environment: healthResponse.environment,
     });

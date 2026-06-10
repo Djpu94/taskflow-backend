@@ -12,12 +12,23 @@ export interface EnvConfig {
   RATE_LIMIT_MAX_REQUESTS: number;
   LOG_LEVEL: string;
   LOG_DIR: string;
+  // MongoDB configuration
+  MONGODB_URI: string | undefined;
+  MONGODB_DATABASE: string | undefined;
+  MONGODB_RETRY_ATTEMPTS: number;
+  MONGODB_RETRY_DELAY: number;
 }
 
 export function validateEnv(): EnvConfig {
-  const requiredEnvVars = ['NODE_ENV', 'PORT'];
+  const requiredEnvVars = [
+    'NODE_ENV',
+    'PORT',
+    'MONGODB_URI',
+    'MONGODB_DATABASE',
+  ];
 
   const missingVars = requiredEnvVars.filter((envVar) => !process.env[envVar]);
+
   if (missingVars.length > 0) {
     logger.error(
       `Missing required environment variables: ${missingVars.join(', ')}`
@@ -46,11 +57,29 @@ export function validateEnv(): EnvConfig {
     ),
     LOG_LEVEL: process.env.LOG_LEVEL || 'info',
     LOG_DIR: process.env.LOG_DIR || 'logs',
+    MONGODB_URI: process.env.MONGODB_URI,
+    MONGODB_DATABASE: process.env.MONGODB_DATABASE,
+    MONGODB_RETRY_ATTEMPTS: parseInt(
+      process.env.MONGODB_RETRY_ATTEMPTS || '3',
+      10
+    ),
+    MONGODB_RETRY_DELAY: parseInt(
+      process.env.MONGODB_RETRY_DELAY || '5000',
+      10
+    ),
   };
 
   // Validate PORT is a number
   if (isNaN(config.PORT)) {
     throw new Error('PORT must be a number');
+  }
+
+  // Validate MongoDB URI format
+  if (
+    !config.MONGODB_URI?.startsWith('mongodb://') &&
+    !config.MONGODB_URI?.startsWith('mongodb+srv://')
+  ) {
+    throw new Error('MONGODB_URI must be a valid MongoDB connection string');
   }
 
   // Validate environment
@@ -63,6 +92,7 @@ export function validateEnv(): EnvConfig {
     NODE_ENV: config.NODE_ENV,
     PORT: config.PORT,
     API_PREFIX: config.API_PREFIX,
+    MONGODB_DATABASE: config.MONGODB_DATABASE,
   });
 
   return config;

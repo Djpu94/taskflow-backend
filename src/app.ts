@@ -76,7 +76,7 @@ class App {
     this.app.get('/', (_req, res) => {
       res.json({
         name: 'TaskFlow API',
-        version: process.env.npm_package_version || '0.1.0',
+        version: process.env.npm_package_version || '0.2.0',
         environment: this.envConfig.NODE_ENV,
         status: 'operational',
         documentation: `${apiPrefix}/docs`,
@@ -91,6 +91,10 @@ class App {
 
   public getApp(): Application {
     return this.app;
+  }
+
+  public getEnvConfig(): EnvConfig {
+    return this.envConfig;
   }
 }
 

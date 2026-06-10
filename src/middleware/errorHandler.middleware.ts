@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from "express";
-import logger from "../config/logger";
+import { Request, Response, NextFunction } from 'express';
+import logger from '../config/logger';
 
 export class AppError extends Error {
   public statusCode: number;
@@ -17,7 +17,7 @@ export const errorHandler = (
   err: Error | AppError,
   _req: Request,
   res: Response,
-  _next: NextFunction,
+  _next: NextFunction
 ): void => {
   if (err instanceof AppError && err.isOperational) {
     // Operational error - known error type
@@ -27,7 +27,7 @@ export const errorHandler = (
     });
 
     res.status(err.statusCode).json({
-      status: "error",
+      status: 'error',
       message: err.message,
       timestamp: new Date().toISOString(),
     });
@@ -40,12 +40,12 @@ export const errorHandler = (
 
     // Don't leak error details in production
     const message =
-      process.env.NODE_ENV === "production"
-        ? "Internal server error"
+      process.env.NODE_ENV === 'production'
+        ? 'Internal server error'
         : err.message;
 
     res.status(500).json({
-      status: "error",
+      status: 'error',
       message,
       timestamp: new Date().toISOString(),
     });
@@ -56,7 +56,7 @@ export const notFoundHandler = (req: Request, res: Response): void => {
   logger.warn(`Route not found: ${req.method} ${req.url}`);
 
   res.status(404).json({
-    status: "error",
+    status: 'error',
     message: `Cannot ${req.method} ${req.url}`,
     timestamp: new Date().toISOString(),
   });
